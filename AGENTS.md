@@ -44,7 +44,7 @@ Every workflow that can run without AWS is exercised by `ci.yml` against `fixtur
 ## Git
 
 - Conventional Commits. No AI or tool co-author trailers.
-- Branch from `dev`; PRs target `dev`. Never commit or push on `main` or `dev`.
+- Branch from updated `main`: short-lived `feat/*`, `fix/*`, `docs/*`, `chore/*` and other typed branches. Normal PRs target `main` and are squash-merged after required CI and review. Never commit or push directly to protected branches (`main`, `master`, or `dev`); do not reuse a merged working branch.
 - Do not commit, push, or bypass hooks unless asked. Moving the `v1` tag is a release action: only on a commit on `main` that passed CI, and only when asked.
 
 ## Security

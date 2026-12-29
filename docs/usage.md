@@ -29,7 +29,11 @@ The callers' repositories must be allowed to use these workflows. If this reposi
 
 ## Permissions
 
-A called workflow cannot hold permissions its caller does not grant. `docker-push`, `terraform-plan`, `terraform-apply`, and `deploy-ecs` declare `id-token: write`, so the calling job must grant it, as the examples do. `release` needs `contents: write`. `docker-build` needs nothing beyond `contents: read`, so it works on pull requests from forks and Dependabot, which get no OIDC token.
+A called workflow cannot hold permissions its caller does not grant. `docker-push`, `terraform-plan`, `terraform-apply`, and `deploy-ecs` declare `id-token: write`, so only explicitly authorized calling jobs grant it. `release` needs `contents: write`. Language CI, tag validation, Docker build and Terraform validation need no write permissions or cloud credentials; keep untrusted PRs on unprivileged jobs and GitHub-hosted runners. Checkout does not persist the GitHub token in local Git configuration. Tag verification uses the refs fetched with `fetch-depth: 0`; release creation uses its explicit job token.
+
+## Action dependency updates
+
+External action references use full verified upstream commit SHAs with same-line release comments. `.github/dependabot.yml` requests weekly updates for GitHub Actions. Review the proposed upstream release, permissions and compatibility; run the repository self-test before accepting an update. Keep major upgrades separate so their compatibility can be evaluated. The example callers remain pinned to a previously tested baseline until a new hardened revision is tested on `main`; pinning the internal actions here does not automatically update other repositories. The CI check (`python3 scripts/check-action-pins.py`) checks literal `uses:` lines in the repository workflow and caller-example YAML layout; actionlint covers syntax. Review is still required: this is not a hosted enforcement policy or a full supply-chain scanner. Docker images, Terraform providers, language packages and downloaded binaries retain their own version and integrity requirements.
 
 ## Inputs worth knowing
 
@@ -76,4 +80,4 @@ Workflows cannot enforce these; apply them by hand (see the handbook's branch-pr
 - `frontend-ci` uses npm: it needs `package-lock.json` and the node version file (default `.nvmrc`). It does not support pnpm or yarn.
 - `frontend-ci` runs Playwright by default; set `e2e: false` if the repository has no Playwright suite.
 - Callers cannot pass `TF_VAR_*` environment variables or secrets other than `CLOUDFLARE_API_TOKEN` to the Terraform workflows. Read other secrets inside the stack from SSM or Secrets Manager.
-- Third-party actions on the AWS path (`aws-actions/*`, `docker/*`, `hashicorp/setup-terraform`) are pinned to major tags, an accepted risk for now. SHA pinning with Dependabot is a follow-up. The Terraform version default (`1.12.0`) is repeated in three workflows; keep them in step with each stack's `required_version`.
+- The Terraform version default (`1.12.0`) is repeated in three workflows; keep them in step with each stack's `required_version`.

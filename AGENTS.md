@@ -10,6 +10,7 @@ Central repository of reusable GitHub Actions workflows (`on: workflow_call`) fo
 
 | Task | Command |
 | --- | --- |
+| Check action pins | `python3 scripts/check-action-pins.py` |
 | Lint workflows | `docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:1.7.7` |
 | Fixture checks (Python) | `cd fixtures/python-app && pip install -e .[dev] && make ci` |
 | Fixture checks (Java) | `cd fixtures/java-app && make ci` |
@@ -35,7 +36,9 @@ docs/                usage, contract, OIDC design, example Terraform
 - Deploy and apply never cancel in progress; PR runs do.
 - Never upload Terraform plans or state; they can contain secrets.
 - AWS access is OIDC only. No access keys, no `pull_request_target`.
-- Pin third-party actions to the major tags already in use (accepted risk; SHA pinning and Dependabot are a follow-up). Changing an input name or adding a required input is breaking: it needs a new major tag.
+- Pin external `uses:` references to verified full commit SHAs from the upstream repository; keep the release version in the same-line comment. Dependabot opens weekly `github-actions` update PRs. Review and test updates before merging; no automatic major upgrades or auto-merge.
+- Set `persist-credentials: false` on checkout unless a later authenticated Git operation requires it and the exception is documented. Full-history tag checks use the refs fetched at checkout; release creation uses its explicit token.
+- Changing an input name or adding a required input is breaking: it needs a new major tag.
 
 ## Testing
 
@@ -53,7 +56,7 @@ No secrets in the repository or in workflow inputs. Role ARNs in examples use th
 
 ## Definition of done
 
-actionlint is clean, fixture checks pass, docs match the inputs, and the final report states which workflows were not run on GitHub or against AWS. See the handbook's definition of done.
+The action-pin check and actionlint are clean, fixture checks pass, docs match the inputs, and the final report states which workflows were not run on GitHub or against AWS. See the handbook's definition of done.
 
 ## Deployment
 

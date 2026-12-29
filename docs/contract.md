@@ -10,13 +10,13 @@ The handbook requires every repository to expose the same entry points, and `mak
 | Java (Maven) | Format check and lint as the repository defines them, tests, and the JaCoCo gate (`LINE` `COVEREDRATIO` minimum `0.80` in `pom.xml`, bound to `verify`) |
 | Frontend | Prettier check, ESLint with zero warnings, `tsc --noEmit`, `vitest run --coverage` with `coverage.thresholds.lines: 80`, build |
 
-The gate lives in the repository's own configuration, so lowering it is a visible, reviewable change that needs an ADR update. These workflows do not read or override the threshold.
+The overall line-coverage gate is a minimum of 80%, not a universal target to replace stricter gates. Preserve stricter repository-specific thresholds. Follow the [handbook's coverage standard](https://github.com/alonsovndev/engineering-handbook/blob/main/docs/testing/coverage-gate.md), including higher review targets for critical paths. The gate lives in the repository's configuration, so lowering it is a visible, reviewable change that needs an ADR update. These workflows execute the command and propagate its failure; they do not independently inspect or enforce the threshold. Verify that the consuming repository implements all required checks before adopting the workflow.
 
-Working examples: `fixtures/python-app`, `fixtures/java-app`, and `fixtures/node-app` here, and `template-react-vite` and `template-api-java`.
+The minimal fixtures (`fixtures/python-app`, `fixtures/java-app`, `fixtures/node-app`) exercise reusable workflow execution; they are not complete production quality-gate examples. See `template-react-vite` and `template-api-java` for application-level check configuration. Documentation-only and other project types follow their own handbook-appropriate quality gates.
 
 ## Alternatives
 
-A repository without a Makefile can set `ci-command` to a single command, for example `ruff check . && pytest`. Prefer adding the Makefile; the point is that humans and CI run the same thing.
+A repository without a Makefile can set `ci-command` to its equivalent local verification command (for example, a project-owned script running all required checks). Prefer adding the Makefile for application repositories. Overrides must preserve lint, types, tests, coverage, build and any other applicable project gates; do not use an override to silently bypass checks or lower coverage.
 
 ## Preconditions
 

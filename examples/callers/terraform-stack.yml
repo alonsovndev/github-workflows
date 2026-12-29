@@ -1,11 +1,11 @@
-# Copy to .github/workflows/terraform.yml in an infrastructure repository.
-# Replace the role ARNs, region, and backend values. The roles come from docs/oidc.md.
+# Historical AWS-backed Terraform integration reference only; do not copy into production.
+# Terraform and AWS are optional. The reviewed production-plan approval flow is pending.
+# Role ARNs and backend values are placeholders; see docs/oidc.md.
 name: Terraform
 
 on:
   pull_request:
-    branches: [main, dev]
-    paths: ["**.tf", "**.tfvars", ".github/workflows/terraform.yml"]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -13,14 +13,14 @@ permissions:
 
 jobs:
   validate:
-    uses: alonsovndev/github-workflows/.github/workflows/terraform-validate.yml@v1
+    uses: alonsovndev/github-workflows/.github/workflows/terraform-validate.yml@51fd6a7499662625317e859d8ad7f1bd190de08b
     with:
       working-directory: envs/prod
 
   plan:
     if: github.event_name == 'pull_request'
     needs: validate
-    uses: alonsovndev/github-workflows/.github/workflows/terraform-plan.yml@v1
+    uses: alonsovndev/github-workflows/.github/workflows/terraform-plan.yml@51fd6a7499662625317e859d8ad7f1bd190de08b
     permissions:
       contents: read
       id-token: write
@@ -36,7 +36,7 @@ jobs:
   apply:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: validate
-    uses: alonsovndev/github-workflows/.github/workflows/terraform-apply.yml@v1
+    uses: alonsovndev/github-workflows/.github/workflows/terraform-apply.yml@51fd6a7499662625317e859d8ad7f1bd190de08b
     permissions:
       contents: read
       id-token: write

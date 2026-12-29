@@ -1,5 +1,6 @@
-# Copy to .github/workflows/deploy.yml in a service repository.
-# On a vX.Y.Z tag: build and push the image, deploy it to ECS, then create the GitHub release.
+# Historical AWS ECS integration reference only; do not copy into production.
+# This tag-triggered build/deploy flow predates the handbook's controlled release policy.
+# Adopting AWS is optional; the approved-artifact promotion and rollback controls are pending.
 name: Deploy
 
 on:
@@ -11,11 +12,11 @@ permissions:
 
 jobs:
   validate-tag:
-    uses: alonsovndev/github-workflows/.github/workflows/validate-tag.yml@v1
+    uses: alonsovndev/github-workflows/.github/workflows/validate-tag.yml@51fd6a7499662625317e859d8ad7f1bd190de08b
 
   build:
     needs: validate-tag
-    uses: alonsovndev/github-workflows/.github/workflows/docker-push.yml@v1
+    uses: alonsovndev/github-workflows/.github/workflows/docker-push.yml@51fd6a7499662625317e859d8ad7f1bd190de08b
     permissions:
       contents: read
       id-token: write
@@ -28,7 +29,7 @@ jobs:
 
   deploy:
     needs: build
-    uses: alonsovndev/github-workflows/.github/workflows/deploy-ecs.yml@v1
+    uses: alonsovndev/github-workflows/.github/workflows/deploy-ecs.yml@51fd6a7499662625317e859d8ad7f1bd190de08b
     permissions:
       contents: read
       id-token: write
@@ -44,6 +45,6 @@ jobs:
 
   release:
     needs: deploy
-    uses: alonsovndev/github-workflows/.github/workflows/release.yml@v1
+    uses: alonsovndev/github-workflows/.github/workflows/release.yml@51fd6a7499662625317e859d8ad7f1bd190de08b
     permissions:
       contents: write

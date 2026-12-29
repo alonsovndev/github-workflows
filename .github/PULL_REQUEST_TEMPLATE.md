@@ -21,6 +21,8 @@
 - [ ] actionlint clean
 - [ ] Docs and examples updated for changed inputs
 - [ ] No secrets or credentials included
+- [ ] Existing caller interfaces and quality gates preserved, or breaking change documented
+- [ ] Hosted settings and deployment verification gaps identified where relevant
 
 ## Related
 

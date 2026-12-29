@@ -1,12 +1,13 @@
 # Copy to .github/workflows/ci.yml in a FastAPI repository.
+# Pinned to a tested workflow commit; update through a reviewed PR.
 name: CI
 
 on:
   pull_request:
-    branches: [main, dev]
+    branches: [main]
     types: [opened, edited, synchronize, reopened]
   push:
-    branches: [main, dev]
+    branches: [main]
 
 permissions:
   contents: read
@@ -18,10 +19,10 @@ concurrency:
 jobs:
   pr-title:
     if: github.event_name == 'pull_request'
-    uses: alonsovndev/github-workflows/.github/workflows/pr-title.yml@v1
+    uses: alonsovndev/github-workflows/.github/workflows/pr-title.yml@51fd6a7499662625317e859d8ad7f1bd190de08b
 
   python:
-    uses: alonsovndev/github-workflows/.github/workflows/python-ci.yml@v1
+    uses: alonsovndev/github-workflows/.github/workflows/python-ci.yml@51fd6a7499662625317e859d8ad7f1bd190de08b
     with:
       postgres-image: postgres:16-alpine
       coverage-xml-path: coverage.xml

@@ -1,6 +1,12 @@
 # github-workflows
 
-Reusable GitHub Actions workflows for the engineering platform. Repositories call these instead of copying large workflow files, so one fix improves every repository. Standards come from the [engineering handbook](https://github.com/alonsovndev/engineering-handbook).
+Reusable GitHub Actions workflows for the engineering platform. Repositories call versioned workflows instead of copying large workflow files, so fixes can be adopted through reviewed reference updates. Standards come from the [engineering handbook](https://github.com/alonsovndev/engineering-handbook).
+
+## Adoption model
+
+Start with provider-independent CI (language checks, PR-title validation, and local container builds where relevant). Deployment is a project-specific choice, not part of the mandatory CI baseline. AWS, Terraform, Cloudflare, and self-hosted infrastructure are optional choices; choose the delivery target and ownership based on requirements, operating cost, and maintenance effort before configuring credentials or provisioning resources. Terraform is infrastructure as code, not a requirement for using GitHub Actions.
+
+The [handbook release and recovery standard](https://github.com/alonsovndev/engineering-handbook/blob/main/docs/ci-cd/release-pipeline.md) governs deployment policy. The AWS deployment and Terraform apply workflows in this repository are existing building blocks, not ready-to-adopt production pipelines.
 
 ## Workflows
 
@@ -24,12 +30,12 @@ Reusable GitHub Actions workflows for the engineering platform. Repositories cal
 ```yaml
 jobs:
   python:
-    uses: alonsovndev/github-workflows/.github/workflows/python-ci.yml@v1
+    uses: alonsovndev/github-workflows/.github/workflows/python-ci.yml@51fd6a7499662625317e859d8ad7f1bd190de08b # tested CI baseline
     with:
       postgres-image: postgres:16-alpine
 ```
 
-Copy a starting point from [`examples/callers`](examples/callers). Details: [usage](docs/usage.md), [the `make ci` contract](docs/contract.md), [AWS OIDC setup](docs/oidc.md).
+Use the Python, Java, or React CI caller examples in [`examples/callers`](examples/callers) as starting points. The ECS and Terraform stack examples are legacy integration references, not production-ready examples. Details: [usage](docs/usage.md), [the `make ci` contract](docs/contract.md), [optional AWS OIDC setup](docs/oidc.md).
 
 ## Repository layout
 
@@ -42,7 +48,10 @@ docs/                usage, contract, OIDC design, example Terraform
 
 ## Status
 
-Not yet run on GitHub: the repository's own `ci.yml` is the first real execution. The AWS-facing workflows (`docker-push`, `terraform-plan`, `terraform-apply`, `deploy-ecs`) have not been exercised against a real account.
+- The [self-test CI run on the baseline commit](https://github.com/alonsovndev/github-workflows/actions/runs/52351178255) passed actionlint, Python/Java fixtures (with and without PostgreSQL), frontend verification, Terraform validation, and Docker build. Playwright was disabled in that run; tag/release workflows are not yet exercised by fixture CI.
+- No `v1` release reference is available yet; pin callers to a known-good commit until a versioned release is published.
+- AWS-facing workflows (`docker-push`, `terraform-plan`, `terraform-apply`, `deploy-ecs`) have not been exercised against a real account. Production release, reviewed-plan apply, and rollback controls still require implementation and validation before adoption.
+- This repository's hosted branch/tag protection settings and production environment policies are not verified by CI; see [repository settings](docs/usage.md#repository-settings-these-workflows-rely-on).
 
 ## License
 

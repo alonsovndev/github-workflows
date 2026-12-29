@@ -4,7 +4,7 @@
 
 ## Overview
 
-Central repository of reusable GitHub Actions workflows (`on: workflow_call`) for the engineering platform. Standards come from the [engineering handbook](https://github.com/alonsovndev/engineering-handbook) (ci-cd, git, testing sections). Deployment profile: not applicable (consumed by other repositories as `alonsovndev/github-workflows/.github/workflows/<name>.yml@v1`).
+Central repository of reusable GitHub Actions workflows (`on: workflow_call`) for the engineering platform. Standards come from the [engineering handbook](https://github.com/alonsovndev/engineering-handbook) (ci-cd, git, testing sections). Deployment profile: not applicable (consumed by other repositories as `alonsovndev/github-workflows/.github/workflows/<name>.yml@<tested-ref>`). AWS and Terraform delivery are optional integrations, not prerequisites for CI.
 
 ## Commands
 
@@ -39,7 +39,7 @@ docs/                usage, contract, OIDC design, example Terraform
 
 ## Testing
 
-Every workflow that can run without AWS is exercised by `ci.yml` against `fixtures/`. AWS-facing workflows (`docker-push`, terraform plan/apply, `deploy-ecs`) cannot be tested here; say so rather than implying they were.
+`ci.yml` exercises actionlint, language fixtures, PR-title validation on PR events, Docker build, and Terraform validation without AWS access. Playwright E2E, tag validation and GitHub release paths are not yet covered by fixture CI. AWS-facing workflows (`docker-push`, terraform plan/apply, `deploy-ecs`) have not been tested against AWS; report those limits.
 
 ## Git
 
@@ -57,7 +57,7 @@ actionlint is clean, fixture checks pass, docs match the inputs, and the final r
 
 ## Deployment
 
-Releases are tags: `vX.Y.Z` on `main`, plus the moving `v1` tag. TBD: automate tag moves.
+Releases are planned as `vX.Y.Z` on `main`, plus the optional moving `v1` major alias. Until published, use a tested commit SHA. Production deployment examples are legacy references pending the handbook's controlled release and reviewed-plan controls; do not deploy or provision infrastructure as part of CI adoption.
 
 <!-- ai-repo-setup:generated:end -->
 

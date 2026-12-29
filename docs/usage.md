@@ -4,11 +4,24 @@
 
 Call a workflow as `alonsovndev/github-workflows/.github/workflows/<name>.yml@<ref>`.
 
-- `@v1` is a moving major tag. Compatible fixes and additions land there, so every caller picks them up.
-- `@v1.2.3` pins an exact release.
-- Breaking changes (removed or renamed inputs, new required inputs) ship as `@v2`.
+For now, use a full SHA of a tested commit (the CI examples reference a known-good baseline). There is no `v1` ref yet. Update references through reviewed pull requests rather than following `main`.
 
-Move the `v1` tag only to a commit on `main` that passed this repository's CI.
+Planned versioning after a release is published:
+
+- `@v1.2.3` identifies a specific release; prefer a full commit SHA for immutable execution, especially for privileged workflows.
+- `@v1` is a moving major alias for callers that explicitly choose automatic compatible updates. It is not an immutable pin.
+- Breaking changes (removed or renamed inputs, new required inputs) ship in a new major version.
+
+Publish and move major aliases only as explicit release actions, from a commit on `main` that passed this repository's CI. Protect published version tags and never rewrite them.
+
+## CI adoption before deployment
+
+- Use `pull_request` targeting `main` (include title-edit events for the PR-title check) and `push` to `main`. Use short-lived branches, squash merges and PR review. Cancel stale PR runs; do not cancel an active production deploy or apply.
+- Use the applicable language workflow and PR-title check. Add Docker builds only for projects with a Docker delivery profile. CI does not need cloud credentials or a deployment target.
+- Keep the project's local checks and stricter coverage thresholds in its repository; see [the CI contract](contract.md).
+- Select deployment separately: continuous publishing for low-risk static/docs sites when appropriate, controlled release for critical apps and libraries, reviewed apply for infrastructure, or explicit mobile distribution. AWS and Terraform are optional. Consider ongoing infrastructure and operational costs; a project can use an existing hosting provider or a self-hosted environment instead. Do not introduce a second deployment owner for one target.
+
+Follow the [handbook's release and recovery controls](https://github.com/alonsovndev/engineering-handbook/blob/main/docs/ci-cd/release-pipeline.md). The ECS and Terraform stack examples are retained as historical integration references; do not copy them into production. The tag-triggered ECS flow rebuilds instead of promoting verified artifacts, and the Terraform apply flow does not obtain approval of the exact production plan. Neither implements the current controlled release standard.
 
 ## Visibility
 
@@ -51,11 +64,11 @@ A called workflow cannot hold permissions its caller does not grant. `docker-pus
 
 Workflows cannot enforce these; apply them by hand (see the handbook's branch-protection page):
 
-- Require the CI jobs and `pr-title` as status checks on `main` and `dev`.
-- Allow merge commits only. Delete head branches after merge.
-- Restrict who can create, move, and delete `v*` tags with a tag ruleset. Run `validate-tag` first in any tag-triggered pipeline, because a tag on a feature-branch commit would otherwise build and deploy before `release` rejects it.
-- Limit the `prod` environment to deployment from `v*` tags.
-- Add required reviewers to the `prod` environment used by `terraform-apply`, `deploy-ecs`, and `docker-push`. The environment is the only gate on these jobs' OIDC roles (the subject carries no branch or tag), so also restrict its deployment branches or tags; otherwise any branch workflow that declares the environment can assume the role. A pipeline that pushes and deploys through the same environment asks for approval twice.
+- Protect `main`, require PRs, up-to-date branches, resolved conversations, and applicable CI and PR-title checks on every PR. Choose the active verification job(s) for the project's database and E2E configuration; avoid required checks that never run due to workflow-level filters. Keep required job names unique. Require independent review for teams (solo maintainers record self-review) and block force pushes and deletion; apply protections to administrators where supported.
+- Enable squash merging only (disable merge and rebase), use the PR title and description as the default squash commit message, and delete merged head branches.
+- Restrict who can create release `v*` tags, and block unauthorized moves and deletion. Validate the exact candidate and required approval/evidence before controlled production delivery; a tag name or the current `validate-tag` check is not sufficient authorization. Isolated hotfixes need their own approved path, which the current tag validator does not support.
+- Where deployment is chosen, configure a single deployment owner, environment-specific credentials, required reviewers and allowed deployment refs where supported. For AWS jobs using environment-bound OIDC roles, the environment subject carries no ref; restrictions are necessary to keep arbitrary branch workflows from assuming those roles. Do not enable privileged jobs on untrusted PRs. If required environment controls are unavailable, require recorded sign-off and gated credentials instead.
+- Verify effective settings on each repository before claiming enforcement. See [the handbook's branch protection standard](https://github.com/alonsovndev/engineering-handbook/blob/main/docs/git/branch-protection.md).
 
 ## Preconditions
 

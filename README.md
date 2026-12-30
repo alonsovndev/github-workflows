@@ -37,6 +37,10 @@ jobs:
 
 Use the Python, Java, or React CI caller examples in [`examples/callers`](examples/callers) as starting points. The ECS and Terraform stack examples are legacy integration references, not production-ready examples. Details: [usage](docs/usage.md), [the `make ci` contract](docs/contract.md), [optional AWS OIDC setup](docs/oidc.md).
 
+## Dependency security
+
+All external action and reusable-workflow `uses:` references in the repository are pinned to full commit SHAs; version comments show the resolved upstream releases. The self-test checks the pin convention, and Dependabot proposes GitHub Actions updates weekly. Review each update and keep the existing permission boundaries. The caller examples still reference the earlier tested workflow commit until a new hardened reference is verified and published; existing callers must deliberately update their reference to receive these changes. The check does not pin downloaded tooling, service images, the actionlint container tag, or transitive package dependencies; those need their own review.
+
 ## Repository layout
 
 ```text
@@ -44,6 +48,7 @@ Use the Python, Java, or React CI caller examples in [`examples/callers`](exampl
 fixtures/            minimal Python, Java, Node, Terraform, and Docker projects used by ci.yml
 examples/callers/    caller workflows to copy
 docs/                usage, contract, OIDC design, example Terraform
+scripts/             lightweight workflow reference checks
 ```
 
 ## Status

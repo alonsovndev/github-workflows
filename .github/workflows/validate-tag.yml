@@ -15,8 +15,9 @@ jobs:
     name: Tag is vX.Y.Z on main
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Validate tag
@@ -33,7 +34,7 @@ jobs:
             echo "Tag $TAG must look like vX.Y.Z." >&2
             exit 1
           fi
-          git fetch --no-tags origin "$MAIN_BRANCH"
+          # Full-history checkout already fetched all branches; no persisted token is needed.
           if ! git merge-base --is-ancestor "$GITHUB_SHA" "origin/$MAIN_BRANCH"; then
             echo "Tag $TAG is not on $MAIN_BRANCH. Tag only $MAIN_BRANCH." >&2
             exit 1
